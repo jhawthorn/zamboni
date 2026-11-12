@@ -118,4 +118,61 @@ class TestZamboni < Minitest::Test
     assert_predicate inner_array, :frozen?
     assert_predicate inner_array.first, :frozen?
   end
+
+  def test_array_deep_freeze_freezes_elements_of_frozen_array
+    s = +"inner"
+    a = [s].freeze
+    a.deep_freeze
+    assert_predicate s, :frozen?
+  end
+
+  def test_array_deep_freeze_recurses_into_frozen_nested_array
+    s = +"inner"
+    outer = [[s].freeze]
+    outer.deep_freeze
+    assert_predicate s, :frozen?
+  end
+
+  def test_hash_deep_freeze_freezes_values_of_frozen_hash
+    v = +"value"
+    h = { k: v }.freeze
+    h.deep_freeze
+    assert_predicate v, :frozen?
+  end
+
+  def test_set_deep_freeze_freezes_elements_of_frozen_set
+    inner = [+"member"]
+    s = Set[inner].freeze
+    s.deep_freeze
+    assert_predicate inner, :frozen?
+  end
+
+  def test_deep_freeze_handles_cycles_through_frozen_collections
+    s = +"x"
+    a = [s]
+    h = { a: a }
+    a << h
+    a.freeze
+    h.freeze
+    a.deep_freeze
+    assert_predicate s, :frozen?
+  end
+
+  def test_deep_freeze_shared_element
+    shared = [+"x"]
+    a = [shared, shared]
+    a.deep_freeze
+    assert_predicate shared, :frozen?
+    assert_predicate shared.first, :frozen?
+  end
+
+  def test_deep_freeze_can_be_called_again_after_exception
+    bad = Object.new
+    def bad.deep_freeze = raise("nope")
+    assert_raises(RuntimeError) { [bad].deep_freeze }
+
+    s = +"x"
+    [s].deep_freeze
+    assert_predicate s, :frozen?
+  end
 end
