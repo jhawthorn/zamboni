@@ -175,4 +175,19 @@ class TestZamboni < Minitest::Test
     [s].deep_freeze
     assert_predicate s, :frozen?
   end
+
+  def test_object_deep_freeze_calls_overridden_freeze
+    klass = Class.new do
+      attr_reader :called
+
+      def freeze
+        @called = true
+        super
+      end
+    end
+    obj = klass.new
+    assert_same obj, obj.deep_freeze
+    assert obj.called
+    assert_predicate obj, :frozen?
+  end
 end

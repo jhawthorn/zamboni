@@ -33,7 +33,9 @@ module Zamboni
 end
 
 class Object
-  alias_method :deep_freeze, :freeze
+  def deep_freeze
+    freeze
+  end
 end
 
 class Array
