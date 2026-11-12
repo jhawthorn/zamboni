@@ -190,4 +190,11 @@ class TestZamboni < Minitest::Test
     assert obj.called
     assert_predicate obj, :frozen?
   end
+
+  def test_hash_deep_freeze_freezes_default_value
+    default = []
+    h = Hash.new(default)
+    h.deep_freeze
+    assert_predicate default, :frozen?
+  end
 end

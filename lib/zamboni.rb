@@ -55,6 +55,7 @@ class Hash
         k.deep_freeze
         v.deep_freeze
       end
+      default.deep_freeze
     end
   end
 end
